@@ -1366,5 +1366,11 @@
     "title": "Advanced HITL patterns: audit logs, statistics, and custom rule engines with HITLManager",
     "tone": "tutorial",
     "reason": "factory-generated post; registered by lib/drafter.mjs"
+  },
+  {
+    "slug": "automated-research-pipelines-autoresearch",
+    "title": "Building Automated Research Pipelines with the Autoresearch Module",
+    "tone": "tutorial",
+    "reason": "factory-v2 post; tone from its first category (Tutorial)"
   }
 ]
