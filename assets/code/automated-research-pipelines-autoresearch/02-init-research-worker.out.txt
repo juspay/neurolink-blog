@@ -1,0 +1,2 @@
+State store created
+Worker initialized for command: npm run test:coverage
