@@ -11,6 +11,9 @@ author: neurolink
 description: "Set up an autoresearch worker that parses metrics from a log and initializes an empty results file."
 image:
   path: /assets/img/posts/automated-research-pipelines-autoresearch/hero.png
+  alt: "Hero image for Building Automated Research Pipelines with the Autoresearch Module"
+toc: true
+pin: false
 ---
 
 Set up an autoresearch worker that runs a command on a repository, parses the metric it prints, and records the results. This post uses `@juspay/neurolink/autoresearch` to configure a worker, check repository paths, parse a log, and initialize an empty results file.
@@ -234,3 +237,11 @@ The output shows that `parseExperimentSummary` successfully extracts the `95.5` 
 - `resolveConfig`: Builds a full `ResearchConfig` from a partial configuration.
 - `ResultRecorder`: Manages results; `ensureResultsFile` creates the results file with a header if it does not exist, and `readAll` reads all records.
 - `parseExperimentSummary`: Parses a log string to return an `ExperimentSummary`.
+
+---
+
+**Related posts:**
+
+- [5 Reranking Strategies for Production RAG Pipelines](/posts/rag-reranking-strategies/)
+- [Generating 10,000 Descriptions a Day: Cost-Optimized Content Pipelines](/posts/generating-10k-descriptions-cost-optimized-pipelines/)
+- [>-](/posts/auditable-ai-pipelines/)
