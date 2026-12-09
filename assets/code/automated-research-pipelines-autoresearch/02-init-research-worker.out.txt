@@ -1,2 +1,4 @@
-State store created
-Worker initialized for command: npm run test:coverage
+Worker metric name: latency
+Worker run command: npm test
+Initial state loaded: null
+Worker tools configured: yes

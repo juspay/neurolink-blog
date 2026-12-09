@@ -1,23 +1,27 @@
-import { ExperimentRunner, resolveConfig } from '@juspay/neurolink/autoresearch';
-import type { MetricConfig } from '@juspay/neurolink';
+import { ExperimentRunner, resolveConfig } from "@juspay/neurolink/autoresearch";
 
-const metric: MetricConfig = {
-  name: 'latency',
-  direction: 'minimize' as MetricConfig['direction'],
-  pattern: 'Latency: ([0-9]+)ms'
-};
+export async function runExperiment(): Promise<void> {
+  const config = resolveConfig({
+    repoPath: "/path/to/repo",
+    mutablePaths: ["src/"],
+    runCommand: "npm run benchmark",
+    metric: {
+      name: "throughput",
+      direction: "higher",
+      pattern: "Throughput: ([0-9.]+) ops/sec"
+    }
+  });
 
-const config = resolveConfig({
-  repoPath: './repo',
-  mutablePaths: ['src/'],
-  runCommand: 'npm run bench',
-  metric
-});
-
-const runner = new ExperimentRunner(config);
-
-export async function runExperiment() {
+  const runner = new ExperimentRunner(config);
+  
   const summary = await runner.run();
-  console.log("Crashed:", summary.crashed);
-  console.log("Metric:", summary.metric);
+  
+  if (summary.crashed) {
+    console.log("Experiment crashed");
+  } else if (summary.timedOut) {
+    console.log("Experiment timed out");
+  } else {
+    console.log("Metric value:", summary.metric);
+    console.log("Memory value:", summary.memoryValue);
+  }
 }

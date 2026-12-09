@@ -1,1 +1,4 @@
-Research tools available: true
+Available research tools: found
+Configured tools count: some
+Is src/index.ts write allowed? true
+Is tests/test.ts write allowed? false
