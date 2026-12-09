@@ -1,2 +1,3 @@
-Parsed score: 98.5
-Result recorder initialized
+Parsed crashed: false
+Parsed metric: 95.5
+Total records in file: 0

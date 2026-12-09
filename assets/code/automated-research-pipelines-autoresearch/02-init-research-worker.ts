@@ -1,23 +1,30 @@
 // run
-import { ResearchWorker, ResearchStateStore } from '@juspay/neurolink/autoresearch';
-import type { MetricConfig } from '@juspay/neurolink';
+import { ResearchWorker, ResearchStateStore } from "@juspay/neurolink/autoresearch";
+import * as os from "node:os";
+import * as path from "node:path";
 
-const store = new ResearchStateStore('./repo', './state.json');
-console.log("State store created");
-
-const metric: MetricConfig = {
-  name: 'coverage',
-  direction: 'maximize' as MetricConfig['direction'],
-  pattern: 'Coverage: ([0-9.]+)%'
-};
+const tempDir = os.tmpdir();
 
 const worker = new ResearchWorker({
-  repoPath: './repo',
-  mutablePaths: ['src/**/*.ts'],
-  runCommand: 'npm run test:coverage',
-  metric
+  repoPath: tempDir,
+  mutablePaths: ["src/"],
+  runCommand: "npm test",
+  metric: {
+    name: "latency",
+    direction: "lower",
+    pattern: "Latency: ([0-9]+)ms"
+  },
+  statePath: path.join(tempDir, "state.json")
 });
 
-console.log("Worker initialized for command:", worker.getConfig().runCommand);
+const config = worker.getConfig();
+console.log("Worker metric name:", config.metric.name);
+console.log("Worker run command:", config.runCommand);
 
-export {};
+const stateStore = new ResearchStateStore(config.repoPath, config.statePath);
+
+const state = await stateStore.load();
+console.log("Initial state loaded:", state === null ? "null" : "exists");
+
+const tools = worker.getTools();
+console.log("Worker tools configured:", Object.keys(tools).length > 0 ? "yes" : "no");
