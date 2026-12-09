@@ -244,4 +244,4 @@ The output shows that `parseExperimentSummary` successfully extracts the `95.5` 
 
 - [5 Reranking Strategies for Production RAG Pipelines](/posts/rag-reranking-strategies/)
 - [Generating 10,000 Descriptions a Day: Cost-Optimized Content Pipelines](/posts/generating-10k-descriptions-cost-optimized-pipelines/)
-- [>-](/posts/auditable-ai-pipelines/)
+- [Building Auditable AI Pipelines: HITL, Guardrails, and Observability for Regulated Industries](/posts/auditable-ai-pipelines/)
