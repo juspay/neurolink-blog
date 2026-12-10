@@ -1,30 +1,28 @@
 // run
 import { ResearchWorker, ResearchStateStore } from "@juspay/neurolink/autoresearch";
+import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 
-const tempDir = os.tmpdir();
+const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "autoresearch-worker-"));
 
 const worker = new ResearchWorker({
-  repoPath: tempDir,
-  mutablePaths: ["src/"],
-  runCommand: "npm test",
+  repoPath: tmpDir,
+  mutablePaths: ["src"],
+  statePath: "state.json",
+  runCommand: "npm run benchmark",
   metric: {
     name: "latency",
     direction: "lower",
-    pattern: "Latency: ([0-9]+)ms"
-  },
-  statePath: path.join(tempDir, "state.json")
+    pattern: "Latency: (\\d+)ms"
+  }
 });
 
 const config = worker.getConfig();
-console.log("Worker metric name:", config.metric.name);
-console.log("Worker run command:", config.runCommand);
+console.log("Worker statePath relative:", config.statePath === "state.json");
 
 const stateStore = new ResearchStateStore(config.repoPath, config.statePath);
-
 const state = await stateStore.load();
-console.log("Initial state loaded:", state === null ? "null" : "exists");
+console.log("Initial state is null:", state === null);
 
-const tools = worker.getTools();
-console.log("Worker tools configured:", Object.keys(tools).length > 0 ? "yes" : "no");
+await fs.rm(tmpDir, { recursive: true, force: true });
