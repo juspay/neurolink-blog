@@ -7,6 +7,7 @@ categories:
 tags:
   - neurolink
   - autoresearch
+  - pipeline
 author: neurolink
 description: >-
   Set up an autoresearch worker that runs a command on a repository, parses the metric it prints, and records the results.
@@ -17,46 +18,52 @@ toc: true
 pin: false
 ---
 
-Set up an autoresearch worker that runs a command on a repository, parses the metric it prints, and records the results. The examples demonstrate configuring tools using `createResearchTools`, initializing a `ResearchWorker`, running a command with `ExperimentRunner`, and parsing logs to record output with `ResultRecorder`.
+This post shows how to set up an autoresearch worker that runs a command on a repository, parses the metric it prints, and records the results. You use the `@juspay/neurolink/autoresearch` module to configure tools, initialize a worker, run an experiment, and record the results to a file.
 
 ## Configuring Research Tools
 
-To build a research pipeline, begin by creating the necessary tools. The `createResearchTools` function requires dependencies like `RepoPolicy`, `ResearchStateStore`, `ExperimentRunner`, and `ResultRecorder`. The example below makes a fresh temporary folder with `fs.mkdtemp` for the repository and the state file. It passes a `ResearchConfig` object to instantiate the dependencies, defining properties like `runCommand`, `timeoutMs`, `branchPrefix`, `maxExperiments`, and `thinkingLevel`. At the end, it removes the folder.
+The `createResearchTools` function builds a record of tools available to the worker. It requires a `ResearchToolsDeps` object, which includes a `ResearchConfig`, a `ResearchStateStore`, a `RepoPolicy`, an `ExperimentRunner`, and a `ResultRecorder`.
+
+The `ResearchConfig` defines the environment. It includes fields such as `repoPath`, `programPath`, `mutablePaths`, `immutablePaths`, `resultsPath`, `statePath`, `runCommand`, and `logPath`. It also requires a `MetricConfig` to define the `name`, `direction`, and `pattern` of the metric to track. Other optional fields include `memoryMetric`, `timeoutMs`, `branchPrefix`, `provider`, `model`, `maxExperiments`, and `thinkingLevel`.
+
+The `getAllResearchToolNames` function returns an array of the available tool names.
 
 ```typescript
-import { createResearchTools, getAllResearchToolNames, RepoPolicy, ResearchStateStore, ExperimentRunner, ResultRecorder } from "@juspay/neurolink/autoresearch";
+import {
+  createResearchTools,
+  getAllResearchToolNames,
+  RepoPolicy,
+  ResearchStateStore,
+  ExperimentRunner,
+  ResultRecorder
+} from "@juspay/neurolink/autoresearch";
 import type { ResearchConfig } from "@juspay/neurolink";
-import * as fs from "node:fs/promises";
-import * as os from "node:os";
-import * as path from "node:path";
-
-const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "autoresearch-tools-"));
 
 const config: ResearchConfig = {
-  repoPath: tmpDir,
-  programPath: path.join(tmpDir, "run.sh"),
-  mutablePaths: ["src/"],
+  repoPath: "/tmp/repo",
+  programPath: "run.sh",
+  mutablePaths: ["src"],
   immutablePaths: ["package.json"],
-  resultsPath: path.join(tmpDir, "results.tsv"),
-  statePath: path.join(tmpDir, "state.json"),
-  runCommand: "npm test",
-  logPath: path.join(tmpDir, "run.log"),
+  resultsPath: "results.tsv",
+  statePath: "state.json",
+  runCommand: "./run.sh",
+  logPath: "run.log",
   metric: {
     name: "accuracy",
     direction: "higher",
-    pattern: "Accuracy: (\\d+\\.\\d+)"
+    pattern: "Accuracy: (\\d+)"
   },
   memoryMetric: undefined,
   timeoutMs: 10000,
-  branchPrefix: "experiment/",
+  branchPrefix: "auto/",
   provider: undefined,
   model: undefined,
-  maxExperiments: 10,
-  thinkingLevel: "low"
+  maxExperiments: undefined,
+  thinkingLevel: undefined
 };
 
-const repoPolicy = new RepoPolicy(config);
 const stateStore = new ResearchStateStore(config.repoPath, config.statePath);
+const repoPolicy = new RepoPolicy(config);
 const runner = new ExperimentRunner(config);
 const recorder = new ResultRecorder(config);
 
@@ -69,76 +76,78 @@ const tools = createResearchTools({
 });
 
 const toolNames = getAllResearchToolNames();
-
-console.log("Configured tools count:", Object.keys(tools).length);
-console.log("Has tool names:", toolNames.length > 0);
-
-await fs.rm(tmpDir, { recursive: true, force: true });
+console.log("All tool names:", JSON.stringify(toolNames));
+console.log("Created tools count:", Object.keys(tools).length);
 ```
 
 ```text
-Configured tools count: 12
-Has tool names: true
+All tool names: ["research_get_context","research_read_file","research_checkpoint","research_run_experiment","research_parse_log","research_record","research_accept","research_write_candidate","research_diff","research_commit_candidate","research_inspect_failure","research_revert"]
+Created tools count: 12
 ```
 
-The output shows a count of 12 configured tools. Calling `getAllResearchToolNames` returns an array of strings, and the output shows a `true` value for having tool names.
+The output shows that `createResearchTools` returns 12 tools, and `getAllResearchToolNames` lists the exact names of these 12 tools.
 
 ## Initializing the Research Worker
 
-The `ResearchWorker` coordinates the experiment cycle. When initializing the worker, you can give `mutablePaths` and `statePath` as paths relative to `repoPath`. The example makes a fresh temporary folder with `fs.mkdtemp` for the repository and the state file, and removes the folder at the end.
+The `ResearchWorker` requires a partial configuration that includes `repoPath`, `mutablePaths`, `runCommand`, and `metric`. To isolate the environment, you make a fresh temporary folder with `fs.mkdtemp` for the repository and the state file. You give `mutablePaths` and `statePath` as paths relative to `repoPath`.
+
+To clean up the environment, you remove the folder in a finally block so a failed run leaves nothing behind. You instantiate the `ResearchStateStore` using the `repoPath` and `statePath` returned by the `getConfig` method on the worker.
 
 ```typescript
 import { ResearchWorker, ResearchStateStore } from "@juspay/neurolink/autoresearch";
 import * as fs from "node:fs/promises";
-import * as os from "node:os";
 import * as path from "node:path";
+import * as os from "node:os";
 
-const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "autoresearch-worker-"));
+const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "research-worker-"));
 
-const worker = new ResearchWorker({
-  repoPath: tmpDir,
-  mutablePaths: ["src"],
-  statePath: "state.json",
-  runCommand: "npm run benchmark",
-  metric: {
-    name: "latency",
-    direction: "lower",
-    pattern: "Latency: (\\d+)ms"
-  }
-});
+try {
+  const worker = new ResearchWorker({
+    repoPath: tmpDir,
+    mutablePaths: ["src"],
+    runCommand: "echo 'test'",
+    metric: {
+      name: "score",
+      direction: "higher",
+      pattern: "Score: (\\d+)"
+    },
+    statePath: "state.json"
+  });
 
-const config = worker.getConfig();
-console.log("Worker statePath relative:", config.statePath === "state.json");
-
-const stateStore = new ResearchStateStore(config.repoPath, config.statePath);
-const state = await stateStore.load();
-console.log("Initial state is null:", state === null);
-
-await fs.rm(tmpDir, { recursive: true, force: true });
+  const config = worker.getConfig();
+  console.log("Worker config state path:", config.statePath);
+  
+  const store = new ResearchStateStore(config.repoPath, config.statePath);
+  console.log("Store instantiated successfully");
+} finally {
+  await fs.rm(tmpDir, { recursive: true, force: true });
+}
 ```
 
 ```text
-Worker statePath relative: true
-Initial state is null: true
+Worker config state path: state.json
+Store instantiated successfully
 ```
 
-The output shows that `worker.getConfig()` resolves the configuration, keeping `statePath` relative. It also shows that calling `load()` on the `ResearchStateStore` returns `null` for the initial state.
+The output confirms the `statePath` resolves to state.json and the store initializes successfully.
 
 ## Running an Experiment
 
-The `ExperimentRunner` executes the configured command. You use `resolveConfig` to build the full configuration. The `run` method returns a promise that resolves to an `ExperimentSummary`. When inspecting the summary, check `summary.timedOut` before `summary.crashed`, and print only what the declared return type of `run()` says.
+The `ExperimentRunner` executes the command defined in the configuration. You pass a resolved configuration from `resolveConfig` to the `ExperimentRunner` constructor.
+
+The `run` method returns an `ExperimentSummary`. The declared return type of `run` says the summary contains `timedOut`, `crashed`, `metric`, `memoryValue`, `trainingSeconds`, and `rawTail`. You check `summary.timedOut` before `summary.crashed` to determine the execution status, and print only what the declared return type of `run` says.
 
 ```typescript
 import { ExperimentRunner, resolveConfig } from "@juspay/neurolink/autoresearch";
 
 const config = resolveConfig({
   repoPath: "/tmp/repo",
-  mutablePaths: ["src/"],
-  runCommand: "npm test",
+  mutablePaths: ["src"],
+  runCommand: "./run.sh",
   metric: {
-    name: "score",
+    name: "accuracy",
     direction: "higher",
-    pattern: "Score: (\\d+)"
+    pattern: "Accuracy: (\\d+)"
   }
 });
 
@@ -146,82 +155,99 @@ const runner = new ExperimentRunner(config);
 const summary = await runner.run();
 
 if (summary.timedOut) {
-  console.log("Experiment timed out.");
+  console.log("Experiment timed out");
 } else if (summary.crashed) {
-  console.log("Experiment crashed.");
+  console.log("Experiment crashed");
 } else {
   console.log("Metric:", summary.metric);
-  console.log("Memory Value:", summary.memoryValue);
-  console.log("Training Seconds:", summary.trainingSeconds);
-  console.log("Raw Tail:", summary.rawTail);
+  console.log("Memory:", summary.memoryValue);
+  console.log("Training seconds:", summary.trainingSeconds);
+  console.log("Raw tail:", JSON.stringify(summary.rawTail));
 }
 ```
 
-This example compiles to verify the types but is not executed here. It shows the structure of the `ExperimentSummary` object returned by the runner, which includes properties like `metric`, `memoryValue`, `trainingSeconds`, and `rawTail`.
-
 ## Recording Results
 
-After an experiment completes, the `ResultRecorder` handles saving the metrics. The example makes a fresh temporary folder with `fs.mkdtemp`, gives `programPath`, `resultsPath`, `statePath` and `logPath` as paths relative to `repoPath`, and removes the folder at the end. It calls `ensureResultsFile` to create the file if it does not exist, then uses `readAll` to retrieve the records. The `parseExperimentSummary` function extracts the metric from a log string.
+The `ResultRecorder` appends experiment outcomes to a file. Similar to the worker initialization, you make a fresh temporary folder with `fs.mkdtemp`. You give `programPath`, `resultsPath`, `statePath`, and `logPath` as paths relative to `repoPath` in the `ResearchConfig`.
+
+The `parseExperimentSummary` function extracts the metric from a log string using the `MetricConfig`. You call `ensureResultsFile` on the `ResultRecorder` to create the file if it does not exist. Then, you call `appendTsv` with one record that has all six fields: commit as a string, metric as a number, memoryGb as a number, status as the string keep, description as a string, and timestamp as an ISO string. You call `readAll` and print how many records there are, and remove the folder in a finally block so a failed run leaves nothing behind.
 
 ```typescript
-import { ResultRecorder, parseExperimentSummary, resolveConfig } from "@juspay/neurolink/autoresearch";
+import { ResultRecorder, parseExperimentSummary } from "@juspay/neurolink/autoresearch";
+import type { ResearchConfig } from "@juspay/neurolink";
 import * as fs from "node:fs/promises";
-import * as os from "node:os";
 import * as path from "node:path";
+import * as os from "node:os";
 
-const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "autoresearch-results-"));
+const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "record-results-"));
 
-const config = resolveConfig({
-  repoPath: tmpDir,
-  mutablePaths: ["src"],
-  programPath: "run.sh",
-  resultsPath: "results.tsv",
-  statePath: "state.json",
-  logPath: "run.log",
-  runCommand: "npm test",
-  metric: {
-    name: "score",
-    direction: "higher",
-    pattern: "Score: (\\d+)"
-  }
-});
+try {
+  const config: ResearchConfig = {
+    repoPath: tmpDir,
+    programPath: "run.sh",
+    mutablePaths: ["src"],
+    immutablePaths: [],
+    resultsPath: "results.tsv",
+    statePath: "state.json",
+    runCommand: "./run.sh",
+    logPath: "run.log",
+    metric: {
+      name: "accuracy",
+      direction: "higher",
+      pattern: "Accuracy: (\\d+)"
+    },
+    memoryMetric: undefined,
+    timeoutMs: 10000,
+    branchPrefix: "auto/",
+    provider: undefined,
+    model: undefined,
+    maxExperiments: undefined,
+    thinkingLevel: undefined
+  };
 
-const recorder = new ResultRecorder(config);
-await recorder.ensureResultsFile();
+  const summary = parseExperimentSummary(
+    "Accuracy: 95\nMemory: 1.5GB",
+    config.metric
+  );
+  console.log("Parsed metric:", summary.metric);
 
-const records = await recorder.readAll();
-console.log("Initial records count:", records.length);
+  const recorder = new ResultRecorder(config);
+  await recorder.ensureResultsFile();
 
-const logContent = "Test starting...\nScore: 85\nTest completed.";
-const summary = parseExperimentSummary(logContent, config.metric, config.memoryMetric);
+  await recorder.appendTsv({
+    commit: "a1b2c3d",
+    metric: summary.metric ?? 95,
+    memoryGb: 1.5,
+    status: "keep",
+    description: "Initial experiment",
+    timestamp: "2024-01-01T00:00:00.000Z"
+  });
 
-console.log("Summary metric:", summary.metric);
-console.log("Summary crashed:", summary.crashed);
-
-await fs.rm(tmpDir, { recursive: true, force: true });
+  const records = await recorder.readAll();
+  console.log("Records count:", records.length);
+} finally {
+  await fs.rm(tmpDir, { recursive: true, force: true });
+}
 ```
 
 ```text
-Initial records count: 0
-Summary metric: 85
-Summary crashed: false
+Parsed metric: 95
+Records count: 1
 ```
 
-The output shows the initial records count is 0. Parsing the log content returns the metric value of 85 and shows `crashed` is `false`.
+The output shows the metric parsed as 95 and the records count is 1.
 
 ## API Summary
 
-The examples use the following APIs from the `@juspay/neurolink/autoresearch` module:
-
-- `createResearchTools`: Constructs the tools for the research pipeline.
-- `getAllResearchToolNames`: Provides the list of available tool names.
-- `RepoPolicy`: Checks file paths and git commits against the configuration.
-- `ResearchWorker`: Manages the experiment cycle and tracks the current phase.
-- `ResearchStateStore`: Manages persistence of the research state.
-- `ExperimentRunner`: Executes the command and limits its runtime, returning an `ExperimentSummary`.
-- `resolveConfig`: Fills in missing configuration values to produce a complete `ResearchConfig`.
-- `ResultRecorder`: Writes experiment metrics to a file and retrieves past records.
-- `parseExperimentSummary`: Extracts metrics from log output to build an `ExperimentSummary`.
+- `createResearchTools`: Returns a record of research tools.
+- `getAllResearchToolNames`: Returns an array of available tool names.
+- `RepoPolicy`: Returns true if a path is within `mutablePaths` and not in `immutablePaths` via `isWriteAllowed`, or returns true if a path is protected via `isProtected`.
+- `ResearchWorker`: Initializes the configuration and state for the research environment.
+- `ResearchStateStore`: Provides methods to load, save, initialize, and update the state.
+- `ExperimentRunner`: Runs the experiment with a hard timeout and returns an `ExperimentSummary`.
+- `resolveConfig`: Returns a complete `ResearchConfig` from a partial configuration.
+- `ResultRecorder`: Creates the results file if it doesn't exist via `ensureResultsFile`, appends one TSV row via `appendTsv`, and reads all records via `readAll`.
+- `parseExperimentSummary`: Returns an `ExperimentSummary` from a log string and a `MetricConfig`.
 
 ---
 

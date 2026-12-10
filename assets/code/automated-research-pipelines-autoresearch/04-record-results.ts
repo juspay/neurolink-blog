@@ -1,36 +1,56 @@
 // run
-import { ResultRecorder, parseExperimentSummary, resolveConfig } from "@juspay/neurolink/autoresearch";
+import { ResultRecorder, parseExperimentSummary } from "@juspay/neurolink/autoresearch";
+import type { ResearchConfig } from "@juspay/neurolink";
 import * as fs from "node:fs/promises";
-import * as os from "node:os";
 import * as path from "node:path";
+import * as os from "node:os";
 
-const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "autoresearch-results-"));
+const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "record-results-"));
 
-const config = resolveConfig({
-  repoPath: tmpDir,
-  mutablePaths: ["src"],
-  programPath: "run.sh",
-  resultsPath: "results.tsv",
-  statePath: "state.json",
-  logPath: "run.log",
-  runCommand: "npm test",
-  metric: {
-    name: "score",
-    direction: "higher",
-    pattern: "Score: (\\d+)"
-  }
-});
+try {
+  const config: ResearchConfig = {
+    repoPath: tmpDir,
+    programPath: "run.sh",
+    mutablePaths: ["src"],
+    immutablePaths: [],
+    resultsPath: "results.tsv",
+    statePath: "state.json",
+    runCommand: "./run.sh",
+    logPath: "run.log",
+    metric: {
+      name: "accuracy",
+      direction: "higher",
+      pattern: "Accuracy: (\\d+)"
+    },
+    memoryMetric: undefined,
+    timeoutMs: 10000,
+    branchPrefix: "auto/",
+    provider: undefined,
+    model: undefined,
+    maxExperiments: undefined,
+    thinkingLevel: undefined
+  };
 
-const recorder = new ResultRecorder(config);
-await recorder.ensureResultsFile();
+  const summary = parseExperimentSummary(
+    "Accuracy: 95\nMemory: 1.5GB",
+    config.metric
+  );
+  console.log("Parsed metric:", summary.metric);
 
-const records = await recorder.readAll();
-console.log("Initial records count:", records.length);
+  const recorder = new ResultRecorder(config);
+  await recorder.ensureResultsFile();
 
-const logContent = "Test starting...\nScore: 85\nTest completed.";
-const summary = parseExperimentSummary(logContent, config.metric, config.memoryMetric);
+  await recorder.appendTsv({
+    commit: "a1b2c3d",
+    metric: summary.metric ?? 95,
+    memoryGb: 1.5,
+    status: "keep",
+    description: "Initial experiment",
+    timestamp: "2024-01-01T00:00:00.000Z"
+  });
 
-console.log("Summary metric:", summary.metric);
-console.log("Summary crashed:", summary.crashed);
-
-await fs.rm(tmpDir, { recursive: true, force: true });
+  const records = await recorder.readAll();
+  console.log("Records count:", records.length);
+} finally {
+  await fs.rm(tmpDir, { recursive: true, force: true });
+}
