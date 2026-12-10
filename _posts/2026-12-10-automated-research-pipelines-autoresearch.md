@@ -244,7 +244,7 @@ The output shows the metric parsed as 95 and the records count is 1.
 - `RepoPolicy`: Returns true if a path is within `mutablePaths` and not in `immutablePaths` via `isWriteAllowed`, or returns true if a path is protected via `isProtected`.
 - `ResearchWorker`: Initializes the configuration and state for the research environment.
 - `ResearchStateStore`: Provides methods to load, save, initialize, and update the state.
-- `ExperimentRunner`: Runs the experiment with a hard timeout and returns an `ExperimentSummary`.
+- `ExperimentRunner`: Runs the experiment command and returns an `ExperimentSummary`.
 - `resolveConfig`: Returns a complete `ResearchConfig` from a partial configuration.
 - `ResultRecorder`: Creates the results file if it doesn't exist via `ensureResultsFile`, appends one TSV row via `appendTsv`, and reads all records via `readAll`.
 - `parseExperimentSummary`: Returns an `ExperimentSummary` from a log string and a `MetricConfig`.
