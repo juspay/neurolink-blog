@@ -1,4 +1,2 @@
-Available research tools: found
-Configured tools count: some
-Is src/index.ts write allowed? true
-Is tests/test.ts write allowed? false
+Configured tools count: 12
+Has tool names: true

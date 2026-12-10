@@ -1,4 +1,2 @@
-Worker metric name: latency
-Worker run command: npm test
-Initial state loaded: null
-Worker tools configured: yes
+Worker statePath relative: true
+Initial state is null: true

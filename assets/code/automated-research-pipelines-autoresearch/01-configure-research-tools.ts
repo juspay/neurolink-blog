@@ -1,38 +1,37 @@
 // run
-import {
-  createResearchTools,
-  getAllResearchToolNames,
-  RepoPolicy,
-  ResearchStateStore,
-  ExperimentRunner,
-  ResultRecorder
-} from "@juspay/neurolink/autoresearch";
+import { createResearchTools, getAllResearchToolNames, RepoPolicy, ResearchStateStore, ExperimentRunner, ResultRecorder } from "@juspay/neurolink/autoresearch";
 import type { ResearchConfig } from "@juspay/neurolink";
-import * as path from "node:path";
+import * as fs from "node:fs/promises";
 import * as os from "node:os";
+import * as path from "node:path";
 
-const tempDir = os.tmpdir();
+const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "autoresearch-tools-"));
 
 const config: ResearchConfig = {
-  repoPath: tempDir,
-  programPath: path.join(tempDir, "main.ts"),
+  repoPath: tmpDir,
+  programPath: path.join(tmpDir, "run.sh"),
   mutablePaths: ["src/"],
-  immutablePaths: ["tests/"],
-  resultsPath: path.join(tempDir, "results.tsv"),
-  statePath: path.join(tempDir, "state.json"),
+  immutablePaths: ["package.json"],
+  resultsPath: path.join(tmpDir, "results.tsv"),
+  statePath: path.join(tmpDir, "state.json"),
   runCommand: "npm test",
-  logPath: path.join(tempDir, "run.log"),
+  logPath: path.join(tmpDir, "run.log"),
   metric: {
     name: "accuracy",
     direction: "higher",
-    pattern: "Accuracy: ([0-9.]+)"
+    pattern: "Accuracy: (\\d+\\.\\d+)"
   },
+  memoryMetric: undefined,
   timeoutMs: 10000,
-  branchPrefix: "auto-res-"
+  branchPrefix: "experiment/",
+  provider: undefined,
+  model: undefined,
+  maxExperiments: 10,
+  thinkingLevel: "low"
 };
 
-const stateStore = new ResearchStateStore(config.repoPath, config.statePath);
 const repoPolicy = new RepoPolicy(config);
+const stateStore = new ResearchStateStore(config.repoPath, config.statePath);
 const runner = new ExperimentRunner(config);
 const recorder = new ResultRecorder(config);
 
@@ -46,7 +45,7 @@ const tools = createResearchTools({
 
 const toolNames = getAllResearchToolNames();
 
-console.log("Available research tools:", toolNames.length > 0 ? "found" : "none");
-console.log("Configured tools count:", Object.keys(tools).length > 0 ? "some" : "none");
-console.log("Is src/index.ts write allowed?", repoPolicy.isWriteAllowed("src/index.ts"));
-console.log("Is tests/test.ts write allowed?", repoPolicy.isWriteAllowed("tests/test.ts"));
+console.log("Configured tools count:", Object.keys(tools).length);
+console.log("Has tool names:", toolNames.length > 0);
+
+await fs.rm(tmpDir, { recursive: true, force: true });
