@@ -1,2 +1,2 @@
-Configured tools count: 12
-Has tool names: true
+All tool names: ["research_get_context","research_read_file","research_checkpoint","research_run_experiment","research_parse_log","research_record","research_accept","research_write_candidate","research_diff","research_commit_candidate","research_inspect_failure","research_revert"]
+Created tools count: 12

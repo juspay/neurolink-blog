@@ -1,3 +1,2 @@
-Initial records count: 0
-Summary metric: 85
-Summary crashed: false
+Parsed metric: 95
+Records count: 1

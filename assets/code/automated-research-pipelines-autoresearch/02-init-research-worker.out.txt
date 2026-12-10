@@ -1,2 +1,2 @@
-Worker statePath relative: true
-Initial state is null: true
+Worker config state path: state.json
+Store instantiated successfully

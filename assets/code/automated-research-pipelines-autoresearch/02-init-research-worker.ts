@@ -1,28 +1,29 @@
 // run
 import { ResearchWorker, ResearchStateStore } from "@juspay/neurolink/autoresearch";
 import * as fs from "node:fs/promises";
-import * as os from "node:os";
 import * as path from "node:path";
+import * as os from "node:os";
 
-const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "autoresearch-worker-"));
+const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "research-worker-"));
 
-const worker = new ResearchWorker({
-  repoPath: tmpDir,
-  mutablePaths: ["src"],
-  statePath: "state.json",
-  runCommand: "npm run benchmark",
-  metric: {
-    name: "latency",
-    direction: "lower",
-    pattern: "Latency: (\\d+)ms"
-  }
-});
+try {
+  const worker = new ResearchWorker({
+    repoPath: tmpDir,
+    mutablePaths: ["src"],
+    runCommand: "echo 'test'",
+    metric: {
+      name: "score",
+      direction: "higher",
+      pattern: "Score: (\\d+)"
+    },
+    statePath: "state.json"
+  });
 
-const config = worker.getConfig();
-console.log("Worker statePath relative:", config.statePath === "state.json");
-
-const stateStore = new ResearchStateStore(config.repoPath, config.statePath);
-const state = await stateStore.load();
-console.log("Initial state is null:", state === null);
-
-await fs.rm(tmpDir, { recursive: true, force: true });
+  const config = worker.getConfig();
+  console.log("Worker config state path:", config.statePath);
+  
+  const store = new ResearchStateStore(config.repoPath, config.statePath);
+  console.log("Store instantiated successfully");
+} finally {
+  await fs.rm(tmpDir, { recursive: true, force: true });
+}
