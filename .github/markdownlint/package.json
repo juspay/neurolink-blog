@@ -1,0 +1,8 @@
+{
+  "name": "markdownlint-ci",
+  "private": true,
+  "description": "Pinned markdownlint-cli for the Validate Blog Content workflow",
+  "devDependencies": {
+    "markdownlint-cli": "0.43.0"
+  }
+}
