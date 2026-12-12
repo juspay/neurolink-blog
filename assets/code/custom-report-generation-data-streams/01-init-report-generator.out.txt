@@ -1,0 +1,3 @@
+Aggregated scores: {"scores":[{"scorerId":"s-1","scorerName":"accuracy","score":95,"normalizedScore":0.95,"scale":{"min":0,"max":100,"precision":0},"reasoning":"Matches expected output","passed":true,"threshold":80,"confidence":0.99,"metadata":{},"computeTime":120}],"overallScore":95,"aggregationMethod":"maximum","passed":true,"totalComputeTime":120,"timestamp":1700000000000,"correlationId":"corr-1"}
+Report generator config: {"_config":{"format":"markdown","includeReasoning":true,"includeMetadata":false,"includeTiming":true}}
+Supported report formats: ["text","json","markdown","html"]

@@ -1,0 +1,3 @@
+Stream writer output: ["{\"type\":\"text-start\",\"id\":\"msg-1\",\"timestamp\":0,\"data\":{\"id\":\"msg-1\"}}\n","{\"type\":\"text-delta\",\"id\":\"msg-1\",\"timestamp\":0,\"data\":{\"id\":\"msg-1\",\"delta\":\"Hello stream\"}}\n","{\"type\":\"text-end\",\"id\":\"msg-1\",\"timestamp\":0,\"data\":{\"id\":\"msg-1\"}}\n","[CLOSED]"]
+Base writer closed status: true
+Base writer handler called: true

@@ -1,0 +1,6 @@
+Middleware name: abort-signal
+Error name: StreamAbortedError
+Error message: Stream aborted: Client disconnected manually
+Error request ID: req-789
+Error HTTP status: 499
+Error JSON: {"error":{"code":"SERVER_ADAPTER_STREAM_ABORTED","message":"Stream aborted: Client disconnected manually","category":"STREAMING","requestId":"req-789","details":{"reason":"Client disconnected manually"}}}
