@@ -1,0 +1,2 @@
+Extraction result: [{"custom":{"size":12}}]
+Available extractors: ["chunk-size","llm","full","comprehensive","all","title","header","heading","summary","summarize","abstract","keywords","tags","terms","keyphrase","questions","qa","faq","questions-answers","custom","schema","structured","entity","composite","multi","combined","batch"]
