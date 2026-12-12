@@ -1,0 +1,3 @@
+Worker config metric: accuracy
+Worker tools count: 12
+Custom tools count: 12
