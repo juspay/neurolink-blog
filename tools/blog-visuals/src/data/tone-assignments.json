@@ -1368,8 +1368,8 @@
     "reason": "factory-generated post; registered by lib/drafter.mjs"
   },
   {
-    "slug": "automated-research-pipelines-autoresearch",
-    "title": "Building Automated Research Pipelines with the Autoresearch Module",
+    "slug": "custom-report-generation-data-streams",
+    "title": "Building Custom Report Generators with Data Streams in NeuroLink",
     "tone": "tutorial",
     "reason": "factory-v2 post; tone from its first category (Tutorial)"
   }
