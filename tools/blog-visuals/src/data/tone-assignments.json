@@ -1372,5 +1372,11 @@
     "title": "Customizing Metadata Extraction in RAG Pipelines",
     "tone": "tutorial",
     "reason": "factory-v2 post; tone from its first category (Tutorial)"
+  },
+  {
+    "slug": "automated-research-workflows-autoresearch",
+    "title": "Running Autonomous Experiments with the Autoresearch Module",
+    "tone": "tutorial",
+    "reason": "factory-v2 post; tone from its first category (Tutorial)"
   }
 ]
