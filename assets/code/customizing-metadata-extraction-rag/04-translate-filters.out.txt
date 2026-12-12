@@ -1,0 +1,2 @@
+Chroma filter: {"$and":[{"category":{"$eq":"tutorial"}},{"views":{"$gte":100}}]}
+Pinecone filter: {"$and":[{"category":{"$eq":"tutorial"}},{"views":{"$gte":100}}]}

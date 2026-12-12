@@ -1,0 +1,6 @@
+Key sentences: ["This is the second sentence","This is the first sentence"]
+Error message: Failed to extract metadata
+Error retryable: true
+Error details: {"extractedCount":2,"extractorType":"custom","chunkId":"chunk-42"}
+Error extractorType: custom
+Error chunkId: chunk-42

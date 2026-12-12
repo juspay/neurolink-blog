@@ -1,0 +1,2 @@
+Default config for custom: undefined
+Created extractor type: custom

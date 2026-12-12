@@ -1368,8 +1368,8 @@
     "reason": "factory-generated post; registered by lib/drafter.mjs"
   },
   {
-    "slug": "custom-report-generation-data-streams",
-    "title": "Building Custom Report Generators with Data Streams in NeuroLink",
+    "slug": "customizing-metadata-extraction-rag",
+    "title": "Customizing Metadata Extraction in RAG Pipelines",
     "tone": "tutorial",
     "reason": "factory-v2 post; tone from its first category (Tutorial)"
   }
