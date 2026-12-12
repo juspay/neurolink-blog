@@ -18,9 +18,9 @@ toc: true
 pin: false
 ---
 
-This post shows how to set up an autoresearch worker that runs a command on a repository, parses the metric it prints, and records the results. You use the `@juspay/neurolink/autoresearch` module to configure tools, initialize a worker, run an experiment, and record the results to a file.
+An autoresearch worker runs a command on a repository, parses the metric it prints, and records the results. You use the `@juspay/neurolink/autoresearch` module to configure tools, initialize a worker, run an experiment, and record the results to a file.
 
-## Configuring Research Tools
+## Configuring research tools
 
 The `createResearchTools` function builds a record of tools available to the worker. It requires a `ResearchToolsDeps` object, which includes a `ResearchConfig`, a `ResearchStateStore`, a `RepoPolicy`, an `ExperimentRunner`, and a `ResultRecorder`.
 
@@ -87,7 +87,7 @@ Created tools count: 12
 
 The output shows that `createResearchTools` returns 12 tools, and `getAllResearchToolNames` lists the exact names of these 12 tools.
 
-## Initializing the Research Worker
+## Initializing the research worker
 
 The `ResearchWorker` requires a partial configuration that includes `repoPath`, `mutablePaths`, `runCommand`, and `metric`. To isolate the environment, you make a fresh temporary folder with `fs.mkdtemp` for the repository and the state file. You give `mutablePaths` and `statePath` as paths relative to `repoPath`.
 
@@ -129,9 +129,9 @@ Worker config state path: state.json
 Store instantiated successfully
 ```
 
-The output confirms the `statePath` resolves to state.json and the store initializes successfully.
+The output confirms the `statePath` resolves to state.json and the store initializes.
 
-## Running an Experiment
+## Running an experiment
 
 The `ExperimentRunner` executes the command defined in the configuration. You pass a resolved configuration from `resolveConfig` to the `ExperimentRunner` constructor.
 
@@ -166,7 +166,7 @@ if (summary.timedOut) {
 }
 ```
 
-## Recording Results
+## Recording results
 
 The `ResultRecorder` appends experiment outcomes to a file. Similar to the worker initialization, you make a fresh temporary folder with `fs.mkdtemp`. You give `programPath`, `resultsPath`, `statePath`, and `logPath` as paths relative to `repoPath` in the `ResearchConfig`.
 
@@ -237,7 +237,7 @@ Records count: 1
 
 The output shows the metric parsed as 95 and the records count is 1.
 
-## API Summary
+## API summary
 
 - `createResearchTools`: Returns a record of research tools.
 - `getAllResearchToolNames`: Returns an array of available tool names.
