@@ -5,3 +5,7 @@
 - type: discord
   icon: "fab fa-discord"
   url: "https://discord.gg/neurolink"
+
+- type: x
+  icon: "fab fa-x-twitter"
+  url: "https://x.com/Neurolink__"

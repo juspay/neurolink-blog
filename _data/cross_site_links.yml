@@ -30,3 +30,6 @@
     - url: https://github.com/juspay/neurolink
       label: GitHub
       icon: fab fa-github
+    - url: https://x.com/Neurolink__
+      label: X (Twitter)
+      icon: fab fa-x-twitter
